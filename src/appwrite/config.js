@@ -10,8 +10,11 @@ export class Service{
         this.client
         .setEndpoint(conf.appwriteUrl)
         .setProject(conf.appwriteProjectId);
+        console.log("Client: ",this.client);
         this.databases = new Databases(this.client);
         this.bucket = new Storage(this.client);
+        console.log("Databases: ",this.databases," bucket: ",this.bucket);
+        
     }
 
     async createPost({title, slug, content, featuredImage, status, userId}){
@@ -129,8 +132,8 @@ export class Service{
     }
 
    async getFilePreview(fileId){
-        console.log("File get",this.buckect,fileId);
-        const getFile = await this.bucket.getFilePreview(
+        console.log("File get",this.bucket,fileId);
+        const getFile = await this.bucket.getFileView(
             conf.appwriteBucketId,
             fileId
         );
