@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback ,useState,useEffect} from "react";
 import { useForm } from "react-hook-form";
 import { Button, Input, RTE, Select } from "..";
 import appwriteService from "../../appwrite/config";
@@ -18,8 +18,27 @@ export default function PostForm({ post }) {
     const navigate = useNavigate();
     const userData = useSelector((state) => state.auth.userData);
 
+    const [imageUrl, setImageUrl] = useState(null);
+    
+    
+    useEffect(() => {
+        const loadImage = async () => {
+            try {
+                const url = await appwriteService.getFilePreview(post.featuredImage); // or getFileDownload
+               
+                setImageUrl(url);
+            } catch (error) {
+                console.error("Failed to load image:", error);
+            }
+        };
+
+        if (post) {
+            loadImage();
+        }
+    }, [post]);
+
     const submit = async (data) => {
-        console.log("Add post",post,data);
+        console.log("post form ",post);
         if (post) {
             const file = data.image[0] ? await appwriteService.uploadFile(data.image[0]) : null;
 
@@ -38,7 +57,7 @@ export default function PostForm({ post }) {
         } else {
             console.log("Post form start");
             const file = await appwriteService.uploadFile(data.image[0]);
-            console.log("file",file)
+            
             if (file) {
                 const fileId = file.$id;
                 data.featuredImage = fileId;
@@ -50,6 +69,9 @@ export default function PostForm({ post }) {
             }
         }
     };
+
+
+    
 
     const slugTransform = useCallback((value) => {
         if (value && typeof value === "string")
@@ -102,11 +124,12 @@ export default function PostForm({ post }) {
                 />
                 {post && (
                     <div className="w-full mb-4">
-                        <img
-                            src={appwriteService.getFilePreview(post.featuredImage)}
-                            alt={post.title}
-                            className="rounded-lg"
-                        />
+                       
+                        {imageUrl ? (
+                        <img src={imageUrl} alt={post.title} className='w-80 h-60 bg-gray-300 rounded-xl ' />
+                    ) : (
+                        <div className='w-full h-40 bg-gray-300 rounded-xl animate-pulse' />
+                    )}
                     </div>
                 )}
                 <Select

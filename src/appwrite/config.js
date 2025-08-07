@@ -10,15 +10,15 @@ export class Service{
         this.client
         .setEndpoint(conf.appwriteUrl)
         .setProject(conf.appwriteProjectId);
-        console.log("Client: ",this.client);
+       
         this.databases = new Databases(this.client);
         this.bucket = new Storage(this.client);
-        console.log("Databases: ",this.databases," bucket: ",this.bucket);
+        
         
     }
 
     async createPost({title, slug, content, featuredImage, status, userId}){
-        console.log("Bucket ",this.databases);
+        
         const Databases = await this.databases.createDocument(
                 conf.appwriteDatabaseId,
                 conf.appwriteCollectionId,
@@ -31,7 +31,7 @@ export class Service{
                     userId,
                 }
             );
-            console.log("datebases:",Databases);
+            
         try {
             return Databases;
         } catch (error) {
@@ -132,12 +132,12 @@ export class Service{
     }
 
    async getFilePreview(fileId){
-        console.log("File get",this.bucket,fileId);
+       
         const getFile = await this.bucket.getFileView(
             conf.appwriteBucketId,
             fileId
         );
-        console.log("file ans ",getFile);
+       
         return getFile;
     }
 }

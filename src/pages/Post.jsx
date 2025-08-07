@@ -6,14 +6,17 @@ import parse from "html-react-parser";
 import { useSelector } from "react-redux";
 
 export default function Post() {
+    
     const [post, setPost] = useState(null);
     const { slug } = useParams();
     const navigate = useNavigate();
+    const [imageUrl, setImageUrl] = useState(null);
 
     const userData = useSelector((state) => state.auth.userData);
-
+    
+    
     const isAuthor = post && userData ? post.userId === userData.$id : false;
-
+    
     useEffect(() => {
         if (slug) {
             appwriteService.getPost(slug).then((post) => {
@@ -32,15 +35,36 @@ export default function Post() {
         });
     };
 
+    
+
+    useEffect(() => {
+        const loadImage = async () => {
+            try {
+                const url = await appwriteService.getFilePreview(post.featuredImage); // or getFileDownload
+                
+                setImageUrl(url);
+            } catch (error) {
+                console.error("Failed to load image:", error);
+            }
+        };
+        console.log("post inside: ".post);
+        
+        if (post) {
+            loadImage();
+        }
+    }, [post]);
+    
+    
     return post ? (
         <div className="py-8">
             <Container>
                 <div className="w-full flex justify-center mb-4 relative border rounded-xl p-2">
-                    <img
-                        src={appwriteService.getFilePreview(post.featuredImage)}
-                        alt={post.title}
-                        className="rounded-xl"
-                    />
+                
+                    {imageUrl ? (
+                        <img src={imageUrl} alt={post.title} className=' margin-0 w-100 h-100 bg-gray-300 rounded-xl ' />
+                    ) : (
+                        <div className='w-full h-40 bg-gray-300 rounded-xl animate-pulse' />
+                    )}
 
                     {isAuthor && (
                         <div className="absolute right-6 top-6">
